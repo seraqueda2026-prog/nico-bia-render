@@ -1,0 +1,63 @@
+name: render
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bloco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        bloco: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - run: npx remotion bundle src/index.ts --out-dir=bundle
+      - run: node render.mjs ${{ matrix.bloco }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bloco-${{ matrix.bloco }}
+          path: out/*.mp4
+          if-no-files-found: error
+          compression-level: 0
+
+  juntar:
+    needs: bloco
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bloco-*
+          path: out
+          merge-multiple: true
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Juntar blocos e mixar narração
+        run: |
+          test "$(ls out/p*.mp4 | wc -l)" -eq 20
+          for f in out/p*.mp4; do echo "file '${f#out/}'"; done > out/lista.txt
+          ffmpeg -v error -f concat -safe 0 -i out/lista.txt -i public/narracao_nico_bia.mp3 \
+            -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart out/nico_bia.mp4
+          quadros=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 out/nico_bia.mp4)
+          test "$quadros" -eq 17976
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 out/nico_bia.mp4
+          cd out && zip -0 nico_bia.zip nico_bia.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nico_bia
+          path: out/nico_bia.zip
+          if-no-files-found: error
+          compression-level: 0
