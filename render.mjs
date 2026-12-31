@@ -9,5 +9,5 @@ const opts = {chromiumOptions: {gl: 'swangle'}, timeoutInMilliseconds: 600000};
 const composition = await selectComposition({serveUrl: 'bundle', id: 'H1080', ...opts});
 if (composition.durationInFrames !== TOTAL) throw new Error(`esperado ${TOTAL} quadros, veio ${composition.durationInFrames}`);
 const frameRange = [i * TAM, Math.min((i + 1) * TAM, TOTAL) - 1];
-await renderMedia({composition, serveUrl: 'bundle', codec: 'h264', crf: 18, x264Preset: 'medium', imageFormat: 'jpeg', jpegQuality: 95,
+await renderMedia({composition, serveUrl: 'bundle', codec: 'h264', crf: 17, x264Preset: 'medium', imageFormat: 'jpeg', jpegQuality: 95,
   muted: true, pixelFormat: 'yuv420p', colorSpace: 'bt709', frameRange, outputLocation: `out/p${String(i).padStart(2, '0')}.mp4`, ...opts});

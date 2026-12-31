@@ -656,11 +656,9 @@ function hairSideBack(g: G, L: Look, rx: number, ry: number, view: View) {
     if (view === 'back') {
       if (L.hairStyle === 'bob' || L.hairStyle === 'wave') { g.moveTo(-rx * 1.14, ry * 0.5); g.ellipse(0, -ry * 0.08, rx * 1.12, ry * 1.04, 0, Math.PI * 0.85, Math.PI * 2.15); g.quadraticCurveTo(rx * 1.12, ry * 0.95, rx * 0.55, ry * 1.04); g.lineTo(0, ry * 1.12); g.lineTo(-rx * 0.55, ry * 1.04); g.quadraticCurveTo(-rx * 1.12, ry * 0.95, -rx * 1.14, ry * 0.5); g.closePath(); }
       else { // FACES: RC back of head = white ball under a dark hair CAP: lower edge at ear height with a pointed nape, crown whorl
-        const lo = 0.8;   // nuca quase toda coberta
-           // rounded hairline below the equator, short point at the nape (no up-notch -> no "mask")
-        g.moveTo(-rx * 1.0, ry * lo); g.ellipse(0, -ry * 0.04, rx * 1.04, ry * 1.0, 0, Math.PI * 0.97, Math.PI * 2.03);
-        g.quadraticCurveTo(rx * 0.6, ry * (lo + 0.24), rx * 0.12, ry * (lo + 0.3)); g.lineTo(0, ry * (lo + 0.38)); g.lineTo(-rx * 0.12, ry * (lo + 0.3));
-        g.quadraticCurveTo(-rx * 0.6, ry * (lo + 0.24), -rx * 1.0, ry * lo); }
+        g.moveTo(-rx * 0.98, ry * 0.12); g.ellipse(0, -ry * 0.04, rx * 1.04, ry * 1.0, 0, Math.PI * 0.99, Math.PI * 2.01);
+        for (const [x, y] of [[0.8, 0.5], [0.52, 0.34], [0.26, 0.6], [0, 0.42], [-0.26, 0.6], [-0.52, 0.34], [-0.8, 0.5]]) g.lineTo(rx * x, ry * y);
+        g.lineTo(-rx * 0.98, ry * 0.12); }
     } else {
       const long = L.hairStyle === 'bob' || L.hairStyle === 'wave';
       g.moveTo(rx * 0.55, -ry * 0.82);
@@ -673,9 +671,10 @@ function hairSideBack(g: G, L: Look, rx: number, ry: number, view: View) {
     }
     g.closePath();
   };
+  if (view === 'back') for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * rx * 1.0, ry * 0.2, rx * 0.15, ry * 0.2, 0, 0, 7); fillInk(g, L.skin, 0.009); }
   g.beginPath(); P(); g.fillStyle = L.hair; g.fill(); celBand(g, P, 0.03, 0.02, '#c9bccc'); g.beginPath(); P(); inkS(g);
   g.lineWidth = 0.0055; g.strokeStyle = 'rgba(36,23,38,.5)';
-  if (view === 'back') { g.lineWidth = 0.007; g.strokeStyle = 'rgba(36,23,38,.45)'; for (const d of [-0.8, -0.45, -0.1, 0.25, 0.6]) { g.beginPath(); g.moveTo(rx * 0.08, -ry * 0.72); g.quadraticCurveTo(rx * d * 1.15, -ry * 0.25, rx * d * 0.85, ry * (0.72 - Math.abs(d) * 0.3)); g.stroke(); } return; }   // FACES: parting/whorl highlight
+  if (view === 'back') { g.lineWidth = 0.007; g.strokeStyle = 'rgba(36,23,38,.45)'; g.beginPath(); g.arc(rx * 0.1, -ry * 0.5, rx * 0.2, -0.4, 3.6); g.stroke(); for (const d of [-0.5, 0.45]) { g.beginPath(); g.moveTo(rx * d, -ry * 0.1); g.quadraticCurveTo(rx * d * 1.15, ry * 0.08, rx * d * 1.05, ry * 0.24); g.stroke(); } return; }
   g.beginPath(); g.moveTo(-rx * 0.2, -ry * 0.8); g.quadraticCurveTo(-rx * 0.7, -ry * 0.6, -rx * 0.8, -ry * 0.1); g.stroke();
 }
 export function headTex(who: Who, view: View): PartTex {
@@ -776,11 +775,11 @@ type BrowK = 'flat' | 'up' | 'high' | 'worried' | 'angry' | 'smirk';
 export type MouthK = 'line' | 'smile' | 'grin' | 'teeth' | 'frown' | 'smirk' | 'o' | 'wavy' | 'pant' | 'grit';
 // FACES: RC default = lidded deadpan eye + thick angled brow + small (10-15 % HW) asymmetric mouth; teeth grids only for rage / fake / grin
 export const EXPR: Record<Expr, {e: EyeK; b: BrowK; m: MouthK}> = {
-  neutral: {e: 'lid', b: 'flat', m: 'line'}, happy: {e: 'happy', b: 'up', m: 'smile'}, fake: {e: 'wide', b: 'high', m: 'teeth'},
+  neutral: {e: 'lid', b: 'flat', m: 'line'}, happy: {e: 'happy', b: 'high', m: 'smile'}, fake: {e: 'wide', b: 'high', m: 'teeth'},
   sad: {e: 'dot', b: 'worried', m: 'frown'}, smirk: {e: 'half', b: 'smirk', m: 'smirk'}, worried: {e: 'wide', b: 'worried', m: 'wavy'},
   surprised: {e: 'wide', b: 'high', m: 'o'}, closed: {e: 'closed', b: 'flat', m: 'smile'}, wink: {e: 'wink', b: 'smirk', m: 'smirk'},
   angry: {e: 'lid', b: 'angry', m: 'frown'}, smug: {e: 'half', b: 'smirk', m: 'smile'}, tired: {e: 'tired', b: 'worried', m: 'pant'}, proud: {e: 'lid', b: 'up', m: 'smirk'},
-  rage: {e: 'dot', b: 'angry', m: 'grit'}, grin: {e: 'wide', b: 'up', m: 'grin'}, shock: {e: 'wide', b: 'high', m: 'teeth'},
+  rage: {e: 'dot', b: 'angry', m: 'grit'}, grin: {e: 'wide', b: 'high', m: 'grin'}, shock: {e: 'wide', b: 'high', m: 'teeth'},
 };
 export type Vis = 'M' | 'A' | 'E' | 'O';
 const EX = 0.075;   // eye half spacing

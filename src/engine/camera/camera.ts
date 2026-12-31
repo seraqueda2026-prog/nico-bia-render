@@ -24,7 +24,7 @@ const UPW = V(0, 1, 0);
 const HAT_TOP: Record<string, number> = {fedora: 0.34, boater: 0.3, cloche: 0.33, cap: 0.29, helmet: 0.36, hood: 0.36};
 const HAT_W: Record<string, number> = {fedora: 1.4, boater: 1.32, cloche: 1.2, cap: 1.15, helmet: 1.2, hood: 1.2};
 export type CharPts = {head: THREE.Vector3; top: THREE.Vector3; chin: THREE.Vector3; cheekL: THREE.Vector3; cheekR: THREE.Vector3; eyes: THREE.Vector3; mouth: THREE.Vector3;
-  shoulders: THREE.Vector3; hips: THREE.Vector3; feet: THREE.Vector3; footL: THREE.Vector3; footR: THREE.Vector3; handL: THREE.Vector3; handR: THREE.Vector3; basket?: THREE.Vector3; rx: number};
+  shoulders: THREE.Vector3; hips: THREE.Vector3; feet: THREE.Vector3; footL: THREE.Vector3; footR: THREE.Vector3; handL: THREE.Vector3; handR: THREE.Vector3; elbowR: THREE.Vector3; basket?: THREE.Vector3; rx: number};
 /** same view / facing logic as Character in rig.tsx */
 export function viewOf(c: PersonP, cam: THREE.Vector3, vel?: THREE.Vector3 | null) {
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
@@ -42,7 +42,7 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
   const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1;
   const {yaw, view, dir} = viewOf(c, cam, vel);
   const p = computePose(c, f, view, dir, cam), side = view === 'side', sg = side ? 1 : -1;
-  const drop = (l: number[]) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
+  const drop = (l: number[]) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * (p.shk ?? 1) * Math.cos(l[0] + l[1]) + SK.FH;
   const hipY = Math.max(drop(p.lL), drop(p.lR)) + p.y, tr = -p.lean + p.tilt;
   const rot = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
   const add = (a: [number, number], b: [number, number]): [number, number] => [a[0] + b[0], a[1] + b[1]];
@@ -61,13 +61,14 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
     return add(wr, rot(0, -0.035, ang));
   };
   const hR = arm(p.aR, 1, shx[1], p.stR), hL = arm(p.aL, sg, shx[0], p.stL);
+  const eR = add(add(to, rot(shx[1], SK.SY * p.tsy + p.sh, tr)), rot(0, -SK.UA * p.stR, tr + p.aR[0]));
   const right = V(Math.cos(yaw), 0, -Math.sin(yaw)), sx = dir * S / Math.sqrt(p.sq), sy = S * p.sq;
   const ro = c.roll ?? 0, W = (q: [number, number]) => { const [x, y] = rot(q[0] * sx, q[1] * sy, ro); return V(c.p[0], c.p[1], c.p[2]).addScaledVector(right, x).add(V(0, y, 0)); };   // 13_poderes: roll
   return {
     head: W(head), top: W(hp(0, topL)), chin: W(hp(0, -ry - 0.01)), cheekL: W(hp(-wHalf, 0)), cheekR: W(hp(wHalf, 0)),
     eyes: W(hp(turn * 0.12 * hk, 0.01)), mouth: W(hp(turn * 0.12 * hk, -0.105 * hk)),
     shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet: V(c.p[0], c.sit ? 0 : c.p[1], c.p[2]),
-    footL: W([-0.1, 0]), footR: W([0.1, 0]), handL: W(hL), handR: W(hR), basket: c.basket ? W([hR[0], hR[1] - 0.34]) : undefined, rx: wHalf * S,
+    footL: W([-0.1, 0]), footR: W([0.1, 0]), handL: W(hL), handR: W(hR), elbowR: W(eR), basket: c.basket ? W([hR[0], hR[1] - 0.34]) : undefined, rx: wHalf * S,
   };
 }
 

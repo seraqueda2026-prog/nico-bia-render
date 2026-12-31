@@ -4,7 +4,7 @@ const L = LOOKS as any, S = SHAPES as any;
 const v = (n: string, base: string, o: any = {}) => { L[n] = {...L[base], hat: undefined, mustache: false, glasses: false, apron: false, bigArms: false, lace: false, ...o}; S[n] = S[base]; };
 // Nilo: 61 anos (branco, casaco ocre) e as idades de flashback
 const coat = {outfit: 'suit', main: '#c08a2a', second: '#f4ead6', accent: '#8a5a1a', pants: '#4a3a2e', shoe: '#3a2620', wide: 1.0, scale: 1.0};
-v('nilo', 'youngman', {...coat, hairStyle: 'part', hair: '#f4f2f8'});
+v('nilo', 'youngman', {...coat, hairStyle: 'part', hair: '#c9c4d6'});
 v('nilo40', 'youngman', {...coat, hairStyle: 'part', hair: '#7a6a62', glasses: true});
 v('nilo20', 'youngman', {hairStyle: 'part', hair: '#4a2a18', outfit: 'vest', main: '#c08a2a', second: '#f4ead6', accent: '#8a5a1a', pants: '#4a3a2e', scale: 0.97});
 v('nilo7', 'youngman', {hairStyle: 'kid', hair: '#4a2a18', outfit: 'tee', main: '#c08a2a', second: '#f4ead6', accent: '#f4ead6', pants: '#4a3a2e', scale: 0.68, headK: 1.12, shoe: '#5a3a28'});
@@ -12,7 +12,8 @@ v('nilo5', 'youngman', {hairStyle: 'kid', hair: '#4a2a18', outfit: 'tee', main: 
 // Benta: fundidora, coque escuro, avental de couro
 v('benta', 'youngwoman', {hairStyle: 'bun', hair: '#4a2418', outfit: 'suit', main: '#3f6a72', second: '#e8dcc0', accent: '#3f6a72', pants: '#3a3a46', apron: true, apronCol: '#8a5a30', scale: 1.0, shoe: '#3a2620'});
 v('aurelio', 'mayor', {hairStyle: 'slick', hair: '#8a868e', outfit: 'suit', main: '#26232e', second: '#f8f4ea', accent: '#6a1a2a', pants: '#1f1c26', wide: 1.12, scale: 1.04});
-v('filha', 'youngwoman', {hairStyle: 'wave', hair: '#5a3a24', outfit: 'dress', main: '#8a6a4a', second: '#e8dcc0', accent: '#5a4030', dots: '#a88a68', scale: 0.93});
+// filha de Aurélio: a mesma aparência (cabelo preto curto, roupa cinza) com ou sem pedra
+v('filha', 'youngwoman', {hairStyle: 'wave', hair: '#231c22', outfit: 'dress', main: '#6e6c74', second: '#d8d6d4', accent: '#46444c', dots: '#8e8c94', scale: 0.93});
 v('cons1', 'mayor', {hair: '#2a2024', main: '#4a2030', accent: '#d8b040', glasses: true});
 v('cons2', 'youngman', {outfit: 'suit', hairStyle: 'slick', hair: '#d8d4dc', main: '#2a3450', second: '#ffffff', accent: '#8a1a2a', pants: '#20283a'});
 v('cons3', 'youngwoman', {hairStyle: 'bun', hair: '#2a1a14', outfit: 'suit', main: '#5a1a2a', second: '#f4ead6', accent: '#d8b040', pants: '#2a1620'});
